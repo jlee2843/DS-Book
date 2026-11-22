@@ -1637,3 +1637,40 @@ html.dark .ds-figure-dialog{--p2-human:#a5bcb4;--p2-auto:#b7a58d;--p2-contrast:#
 /* Progress 4 goals use the existing Goal box with a readable list. */
 #progress-drafts .trial-goal .progress4-goals{list-style:disc;margin:10px 0 0;padding-left:22px}
 #progress-drafts .trial-goal .progress4-goals li{margin:6px 0;line-height:1.7}
+
+/* Align the Agenda with its content, without a decorative prefix. */
+html:root body #progress-drafts.progress5-app h2#agenda {
+  padding-left: 0 !important;
+  margin-left: 0;
+}
+html:root body #progress-drafts.progress5-app h2#agenda::before {
+  content: none;
+  display: none;
+}
+
+/* A raised tab collects the Progress 5 actions in one place. */
+html:root body #progress-drafts.progress5-app .progress-next-steps-tab {
+  position: relative;
+  margin: 48px 7px 32px 0;
+  padding: 28px 24px 18px;
+  border: 2px solid var(--ds-ink);
+  background: var(--ds-paper);
+  box-shadow: 5px 5px 0 var(--ds-line);
+}
+html:root body #progress-drafts.progress5-app .progress-next-steps-tab h3 {
+  display: table;
+  position: relative;
+  margin: -47px 0 18px;
+  padding: 5px 14px;
+  background: var(--ds-ink);
+  color: var(--ds-paper);
+  font-size: 16px !important;
+  text-transform: uppercase;
+  letter-spacing: .04em !important;
+}
+html:root body #progress-drafts.progress5-app .progress-next-steps-tab h3 a {display:none}
+html:root body #progress-drafts.progress5-app .progress-next-steps-tab ol {margin:0;padding-left:22px}
+html:root body #progress-drafts.progress5-app .progress-next-steps-tab li {padding-left:5px;margin:14px 0;line-height:1.8}
+@media(max-width:640px){
+  html:root body #progress-drafts.progress5-app .progress-next-steps-tab {padding-left:18px;padding-right:18px}
+}
