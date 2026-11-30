@@ -1,9 +1,12 @@
 """Asset recovery must preserve cached pages without overwriting the new release."""
 import importlib.util
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 spec = importlib.util.spec_from_file_location(
     'retention', Path(__file__).resolve().parents[1] / 'scripts/retain_site_assets.py')
@@ -12,6 +15,23 @@ spec.loader.exec_module(retention)
 
 
 class LiveAssetRecoveryTests(unittest.TestCase):
+    def test_retries_unavailable_asset_and_honors_retry_after(self):
+        url = 'https://example.test/old.js'
+        error = HTTPError(url, 503, 'Unavailable', {'Retry-After': '4'}, io.BytesIO())
+        with patch.object(retention.urllib.request, 'urlopen', side_effect=[error, io.BytesIO(b'asset')]), \
+                patch.object(retention.time, 'sleep') as sleep:
+            self.assertEqual(retention.read_published_asset(url), b'asset')
+            sleep.assert_called_once_with(4)
+
+    def test_missing_asset_still_fails_without_retry(self):
+        url = 'https://example.test/missing.js'
+        error = HTTPError(url, 404, 'Missing', {}, io.BytesIO())
+        with patch.object(retention.urllib.request, 'urlopen', side_effect=error), \
+                patch.object(retention.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(RuntimeError, 'HTTP 404'):
+                retention.read_published_asset(url)
+            sleep.assert_not_called()
+
     def test_document_paths_module_imports_and_runtime_templates(self):
         source = '''import "./child.reader-abc.js";
         href:"myst-theme.abc.css";

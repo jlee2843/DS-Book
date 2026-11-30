@@ -6,6 +6,8 @@ import re
 import shutil
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import urllib.parse
 import zipfile
@@ -36,17 +38,33 @@ def linked_assets(text, source_url, site_url):
     return found
 
 
+def read_published_asset(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'DS-Book-asset-retention'})
+    attempts = 6
+    for attempt in range(attempts):
+        delay = 2 ** attempt
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            retryable = error.code in (408, 429, 500, 502, 503, 504)
+            retry_after = error.headers.get('Retry-After', '') if error.headers else ''
+            error.close()
+            if not retryable or attempt == attempts - 1:
+                raise RuntimeError(f'Published asset unavailable: {url} (HTTP {error.code})') from error
+            if retry_after.isdecimal():
+                delay = max(delay, int(retry_after))
+        except (urllib.error.URLError, TimeoutError) as error:
+            if attempt == attempts - 1:
+                raise RuntimeError(f'Published asset unavailable: {url} ({error})') from error
+        time.sleep(delay)
+
+
 def merge_live_site(root, site_url, read=None):
     """Recover the live module graph when GitHub's older artifacts have expired."""
     site_url = site_url.rstrip('/') + '/'
     if read is None:
-        def read(url):
-            request = urllib.request.Request(url, headers={'User-Agent': 'DS-Book-asset-retention'})
-            try:
-                with urllib.request.urlopen(request, timeout=45) as response:
-                    return response.read()
-            except urllib.error.HTTPError as error:
-                raise RuntimeError(f'Published asset unavailable: {url} (HTTP {error.code})') from error
+        read = read_published_asset
     manifest_path = root / 'retained-assets.json'
     ages = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     previous = json.loads(read(site_url + 'retained-assets.json'))
@@ -152,4 +170,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except RuntimeError as error:
+        if os.environ.get('GITHUB_ACTIONS'):
+            print(f'::error::{error}', flush=True)
+        raise
