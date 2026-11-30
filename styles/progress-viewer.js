@@ -27,7 +27,12 @@ function mountProgressAnalysis() {
     const isThird=root.classList.contains('progress3-app');
     const isFourth=root.classList.contains('progress4-app');
     const isFifth=root.classList.contains('progress5-app');
-    const tabs=isFifth?[['input','Agenda']]:isFourth?[['input','Agenda'],['anova','ANOVA'],['crossed','Crossed Design'],['similarity','Response Similarity']]:isThird?[['input','Experiment'],['model','Statistical model'],['readout','Results'],['examples','Examples']]:[['input','Input'],['q1','Q1'],['q2','Q2'],['q3','Q3'],['q4','Q4'],['q5','Q5'],['example','Example']];
+    const tabs=isFifth?[
+      ['input','Agenda'],
+      ['crossed','Crossed Evaluation'],
+      ['complexity','Question Complexity'],
+      ['agreement','Agreement Proportions'],
+    ]:isFourth?[['input','Agenda'],['anova','ANOVA'],['crossed','Crossed Design'],['similarity','Response Similarity']]:isThird?[['input','Experiment'],['model','Statistical model'],['readout','Results'],['examples','Examples']]:[['input','Input'],['q1','Q1'],['q2','Q2'],['q3','Q3'],['q4','Q4'],['q5','Q5'],['example','Example']];
     const keys=tabs.map(([key])=>key);
     const panels=Object.fromEntries(keys.map(k=>[k,root.querySelector((isFifth?'.progress5-':isFourth?'.progress4-':isThird?'.progress3-':'.progress2-')+k)]));
     if(keys.some(k=>!panels[k]))return;
@@ -43,8 +48,9 @@ function mountProgressAnalysis() {
       <div class="progress2-panels"></div>
     </main></div></div>`;
     const holder=root.querySelector('.progress2-panels');
-    for(const [key,panel] of Object.entries(panels)){
-      panel.id='progress2-panel-'+key;panel.setAttribute('aria-label',key.startsWith('q')?'Research question '+key.slice(1):key);holder.append(panel);
+    for(const [key,label] of tabs){
+      const panel=panels[key];
+      panel.id='progress2-panel-'+key;panel.setAttribute('aria-label',isFifth?label:key.startsWith('q')?'Research question '+key.slice(1):key);holder.append(panel);
       panel.querySelectorAll('table').forEach(table=>{const wrap=document.createElement('div');wrap.className='summary-table-wrap';table.before(wrap);wrap.append(table);});
     }
     let section='input';
@@ -58,7 +64,10 @@ function mountProgressAnalysis() {
       if(b.dataset.p2Section){
         const wasExamples=section==='examples';
         section=b.dataset.p2Section;
-        if(isThird&&section==='examples')history.replaceState(null,'','#examples');
+        if(isFifth){
+          const heading=panels[section].querySelector('h2[id]');
+          if(heading)history.replaceState(history.state,'','#'+heading.id);
+        }else if(isThird&&section==='examples')history.replaceState(null,'','#examples');
         else if(isThird&&wasExamples)history.replaceState(null,'',location.pathname+location.search);
       }
       else return;

@@ -1638,14 +1638,21 @@ html.dark .ds-figure-dialog{--p2-human:#a5bcb4;--p2-auto:#b7a58d;--p2-contrast:#
 #progress-drafts .trial-goal .progress4-goals{list-style:disc;margin:10px 0 0;padding-left:22px}
 #progress-drafts .trial-goal .progress4-goals li{margin:6px 0;line-height:1.7}
 
-/* Align the Agenda with its content, without a decorative prefix. */
-html:root body #progress-drafts.progress5-app h2#agenda {
+/* Align each Progress 5 tab heading with its content. */
+html:root body #progress-drafts.progress5-app .progress2-section h2[id] {
   padding-left: 0 !important;
   margin-left: 0;
 }
-html:root body #progress-drafts.progress5-app h2#agenda::before {
+html:root body #progress-drafts.progress5-app .progress2-section h2[id]::before {
   content: none;
   display: none;
+}
+@media (max-width: 540px) {
+  #progress-drafts.progress5-app .section-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 12px;
+  }
 }
 
 /* A raised tab collects the Progress 5 actions in one place. */

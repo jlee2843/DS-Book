@@ -48,10 +48,11 @@
 /* Home profile links retain accessible names while displaying compact icons. */
 (() => {
  const icons={
+  'resume':'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8M8 19h5"/></svg>',
   'linkedin.com':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2" fill="currentColor"/><path d="M7 10v8m0-11v.1M11 18v-8m0 3c0-4 6-4 6 0v5" fill="none" stroke="var(--ds-paper)" stroke-width="2.2"/></svg>',
   'jennydatascience.com':'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12c6 4 12 4 18 0M10 14h4"/></svg>'
  };
- function update(){document.querySelectorAll('.home-profile-links a').forEach(a=>{if(a.dataset.profileIcon)return;const domain=Object.keys(icons).find(d=>a.href.includes(d));if(!domain)return;a.dataset.profileIcon='true';a.setAttribute('aria-label',domain==='linkedin.com'?'LinkedIn':'Portfolio');a.title=a.getAttribute('aria-label');a.innerHTML=icons[domain];});}
+ function update(){document.querySelectorAll('.home-profile-links a').forEach(a=>{if(a.dataset.profileIcon)return;const domain=/\.pdf(?:$|[?#])/i.test(a.href)?'resume':Object.keys(icons).find(d=>a.href.includes(d));if(!domain)return;a.dataset.profileIcon='true';a.setAttribute('aria-label',domain==='resume'?'Resume':domain==='linkedin.com'?'LinkedIn':'Portfolio');a.title=a.getAttribute('aria-label');a.innerHTML=icons[domain];});}
  new MutationObserver(update).observe(document,{childList:true,subtree:true});update();
 })();
 
