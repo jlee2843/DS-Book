@@ -170,6 +170,8 @@ project:
       title: "4"
     - file: notes/Progress/Progress-5.ipynb
       title: "5"
+    - file: notes/Progress/Progress-6.ipynb
+      title: "6"
   - title: Data
     children:
     - title: MTRAG
